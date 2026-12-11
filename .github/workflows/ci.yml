@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  DOTNET_VERSION: 10.0.x
+  SOLUTION_PATH: ./ЕxamPrepIdeaCenter2026.slnx
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore NuGet packages
+        run: dotnet restore "$SOLUTION_PATH"
+
+      - name: Build solution
+        run: dotnet build "$SOLUTION_PATH" --configuration "$BUILD_CONFIGURATION" --no-restore
+
+      - name: Run all tests
+        run: dotnet test "$SOLUTION_PATH" --configuration "$BUILD_CONFIGURATION" --no-build -p:RunSettingsFilePath=
